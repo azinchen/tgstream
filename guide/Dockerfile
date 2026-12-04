@@ -23,7 +23,7 @@ RUN echo "**** install mandatory packages ****" && \
         amd64)      s6_arch="x86_64" ;; \
         arm64)      s6_arch="aarch64" ;; \
         armv7)      s6_arch="arm" ;; \
-        *)          s6_arch="x86_64" ;; \
+        *)          echo "Unsupported platform: ${TARGETARCH}${TARGETVARIANT}" >&2; exit 1 ;; \
     esac && \
     s6_url_base="https://github.com/${PACKAGE}/releases/download/v${PACKAGEVERSION}" && \
     wget -q "${s6_url_base}/s6-overlay-noarch.tar.xz" -qO /tmp/s6-overlay-noarch.tar.xz && \
@@ -50,6 +50,16 @@ COPY --from=s6-builder /s6/ /rootfs/
 
 # Main image
 FROM alpine:3.24.4
+
+# BEGIN base-fixes
+# Security fixes for packages that come with the base image, which stay at the
+# base image's versions until Alpine publishes a new one. The Alpine bump job
+# in maintenance-updates.yml deletes this whole block, markers included: a new
+# base image already contains the fixes. Keep the markers as they are.
+RUN apk --no-cache --no-progress add \
+    libcrypto3=3.5.10-r0 \
+    libssl3=3.5.10-r0
+# END base-fixes
 
 ARG IMAGE_VERSION
 ARG BUILD_DATE
