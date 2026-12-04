@@ -73,7 +73,7 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2 \
 RUN echo "**** install mandatory packages ****" && \
     apk --no-cache --no-progress add \
         curl=8.23.0-r0 \
-        ffmpeg=8.1.3-r0 \
+        ffmpeg=8.1.4-r0 \
         font-dejavu=2.37-r6 \
         font-noto=2026.11.01-r0 \
         jq=1.8.2-r0 \
@@ -81,7 +81,7 @@ RUN echo "**** install mandatory packages ****" && \
         py3-pyaes=1.6.1-r7 \
         py3-rsa=4.9.1-r1 \
         py3-telethon=1.43.2-r0 \
-        python3=3.14.10-r1 \
+        python3=3.14.10-r2 \
         tzdata=2026f-r0 \
         && \
     echo "**** install PyAV (in-process remux; abi3 musllinux wheel) ****" && \
