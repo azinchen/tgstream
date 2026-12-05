@@ -2,7 +2,7 @@ ARG IMAGE_VERSION=N/A
 ARG BUILD_DATE=N/A
 
 # s6 overlay builder
-FROM alpine:3.24.4 AS s6-builder
+FROM alpine:3.25.0 AS s6-builder
 
 ARG TARGETARCH
 ARG TARGETVARIANT
@@ -36,7 +36,7 @@ RUN echo "**** install mandatory packages ****" && \
     tar -C /s6/ -Jxpf /tmp/s6-overlay-symlinks-arch.tar.xz
 
 # rootfs builder
-FROM alpine:3.24.4 AS rootfs-builder
+FROM alpine:3.25.0 AS rootfs-builder
 
 ARG IMAGE_VERSION
 ARG BUILD_DATE
@@ -49,17 +49,7 @@ RUN chmod +x /rootfs/usr/local/bin/* || true && \
 COPY --from=s6-builder /s6/ /rootfs/
 
 # Main image
-FROM alpine:3.24.4
-
-# BEGIN base-fixes
-# Security fixes for packages that come with the base image, which stay at the
-# base image's versions until Alpine publishes a new one. The Alpine bump job
-# in maintenance-updates.yml deletes this whole block, markers included: a new
-# base image already contains the fixes. Keep the markers as they are.
-RUN apk --no-cache --no-progress add \
-    libcrypto3=3.5.10-r0 \
-    libssl3=3.5.10-r0
-# END base-fixes
+FROM alpine:3.25.0
 
 ARG IMAGE_VERSION
 ARG BUILD_DATE
@@ -76,7 +66,7 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 
 RUN echo "**** install mandatory packages ****" && \
     apk --no-cache --no-progress add \
-        busybox-extras=1.37.0-r32 \
+        busybox-extras=1.38.0-r9 \
         curl=8.23.0-r0 \
         jq=1.8.2-r0 \
         tzdata=2026f-r0 \
