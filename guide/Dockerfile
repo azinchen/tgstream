@@ -51,16 +51,6 @@ COPY --from=s6-builder /s6/ /rootfs/
 # Main image
 FROM alpine:3.24.4
 
-# BEGIN base-fixes
-# Security fixes for packages that come with the base image, which stay at the
-# base image's versions until Alpine publishes a new one. The Alpine bump job
-# in maintenance-updates.yml deletes this whole block, markers included: a new
-# base image already contains the fixes. Keep the markers as they are.
-RUN apk --no-cache --no-progress add \
-    libcrypto3=3.5.10-r0 \
-    libssl3=3.5.10-r0
-# END base-fixes
-
 ARG IMAGE_VERSION
 ARG BUILD_DATE
 
@@ -74,7 +64,19 @@ LABEL org.opencontainers.image.authors="Alexander Zinchenko <alexander@zinchenko
 
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 
-RUN echo "**** install mandatory packages ****" && \
+# Security fixes for packages that come with the base image (busybox, OpenSSL,
+# zlib) go between the first two echo lines, as an `apk add` of their own:
+#     apk --no-cache --no-progress add \
+#         busybox=1.38.0-r10 \
+#         && \
+# They share this step's layer, and the Alpine bump empties that section: a
+# new base image already contains the fixes. Keep the echo lines as they are.
+RUN echo "**** install security fix packages ****" && \
+    apk --no-cache --no-progress add \
+        libcrypto3=3.5.10-r0 \
+        libssl3=3.5.10-r0 \
+        && \
+    echo "**** install mandatory packages ****" && \
     apk --no-cache --no-progress add \
         busybox-extras=1.37.0-r32 \
         curl=8.23.0-r0 \
